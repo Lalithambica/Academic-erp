@@ -13,6 +13,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+
+import com.esd.academic_erp.exception.ResourceNotFoundException;
+import com.esd.academic_erp.exception.UnauthorizedAccessException;
+
 @Service
 public class FacultyService {
 
@@ -35,7 +39,7 @@ public class FacultyService {
         // Find the faculty member using their email
         Employee faculty = employeeRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Faculty member not found"));
+                        new ResourceNotFoundException("Faculty member not found"));
 
         // Find all courses assigned to this faculty member
         List<FacultyCourse> facultyCourses =

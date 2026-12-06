@@ -20,6 +20,9 @@ import com.esd.academic_erp.repository.GradeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.esd.academic_erp.exception.ResourceNotFoundException;
+import com.esd.academic_erp.exception.UnauthorizedAccessException;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -53,7 +56,7 @@ public class StudentGradeService {
 
         return employeeRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new ResourceNotFoundException(
                                 "Faculty member not found"
                         ));
     }
@@ -71,7 +74,7 @@ public class StudentGradeService {
                         fc.getCourseId().equals(courseId));
 
         if (!hasAccess) {
-            throw new IllegalArgumentException(
+            throw new UnauthorizedAccessException(
                     "You are not assigned to this course"
             );
         }
@@ -91,9 +94,7 @@ public class StudentGradeService {
 
             Grade grade = gradeRepository.findById(gradeId)
                     .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "Grade not found"
-                            ));
+                            new ResourceNotFoundException("Grade not found"));
 
             letterGrade = grade.getLetterGrade();
 
@@ -135,13 +136,9 @@ public class StudentGradeService {
 
         for (StudentCourse enrollment : enrollments) {
 
-            Student student = studentRepository.findById(
-                    enrollment.getStudentId()
-            ).orElseThrow(() ->
-                    new IllegalArgumentException(
-                            "Student not found"
-                    ));
-
+            Student student = studentRepository.findById(enrollment.getStudentId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Student not found"));
             responses.add(
                     convertToResponse(student, enrollment)
             );
@@ -170,16 +167,13 @@ public class StudentGradeService {
                 .stream()
                 .findFirst()
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new ResourceNotFoundException(
                                 "Student is not enrolled in this course"
                         ));
 
-        Grade grade = gradeRepository.findById(
-                request.getGradeId()
-        ).orElseThrow(() ->
-                new IllegalArgumentException(
-                        "Invalid grade ID"
-                ));
+        Grade grade = gradeRepository.findById(request.getGradeId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Invalid grade ID"));
 
         // Update the existing enrollment
         enrollment.setGradeId(grade.getGradeId());
@@ -203,12 +197,9 @@ public class StudentGradeService {
         );
 
         // Validate the selected grade once
-        Grade grade = gradeRepository.findById(
-                request.getGradeId()
-        ).orElseThrow(() ->
-                new IllegalArgumentException(
-                        "Invalid grade ID"
-                ));
+        Grade grade = gradeRepository.findById(request.getGradeId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Invalid grade ID"));
 
         List<StudentCourse> enrollmentsToUpdate =
                 new ArrayList<>();
@@ -229,9 +220,9 @@ public class StudentGradeService {
                     .stream()
                     .findFirst()
                     .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "Student " + studentId
-                                            + " is not enrolled in this course"
+                            new ResourceNotFoundException(
+                                    "Student " + studentId +
+                                            " is not enrolled in this course"
                             ));
 
             // Apply the same grade and comment to each student
